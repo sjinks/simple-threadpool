@@ -59,6 +59,15 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
 
+      - name: Bootstrap vcpkg
+        if: matrix.preset.name == 'debug-vcpkg'
+        run: |
+          # Retry once if the vcpkg release download fails transiently.
+          if ! ./vcpkg/bootstrap-vcpkg.sh -disableMetrics; then
+            sleep 5
+            ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          fi
+
       - name: Build and test
         run: |
           cmake --preset ${{ matrix.preset.name }}
